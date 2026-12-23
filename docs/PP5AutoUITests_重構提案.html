@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PP5AutoUITests 重構提案</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Noto+Sans+TC:wght@400;500;700&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github.min.css"><style>
+:root{--ink:#1c2430;--mut:#5b6675;--line:#e2e7ee;--bg:#f6f8fa;--card:#fff;--ac:#1b64be;--acs:#eaf2fd}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;font:16px/1.8 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:32px 18px;border-right:1px solid var(--line);font-size:14px}
+nav b{display:block;color:var(--mut);font-size:12px;margin:0 10px 6px}nav a{display:block;padding:5px 10px;border-radius:6px;color:var(--mut);text-decoration:none;line-height:1.5}
+nav a:hover{background:#fff}nav a.on{background:var(--acs);color:var(--ac);font-weight:500}nav .sib{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+main{background:var(--card);padding:48px 56px 80px;min-width:0}
+h1{font-size:32px;line-height:1.35;margin:0 0 10px}h2{font-size:23px;margin:52px 0 14px;padding-top:22px;border-top:1px solid var(--line);line-height:1.4}h3{font-size:18px;margin:30px 0 8px}
+p,ul,ol{margin:0 0 14px}main p,main li{max-width:52em}li{margin:4px 0}a{color:var(--ac)}
+section:first-of-type h2{border:0;padding-top:0;margin-top:28px}.lead{font-size:18px;color:#3b4654}.meta{display:flex;flex-wrap:wrap;gap:6px 28px;margin:20px 0 28px;padding:14px 0;border-block:1px solid var(--line);font-size:14px;color:var(--mut)}.meta b{color:var(--ink);font-weight:500}
+code{font:.88em/1.6 "JetBrains Mono",Consolas,"Noto Sans TC",monospace;background:#eff2f6;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{margin:14px 0 20px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fafbfc}pre code,pre code.hljs{display:block;background:none;padding:16px 18px;font-size:13.5px;line-height:1.7;overflow-wrap:normal}
+.tw{overflow-x:auto;margin:14px 0 22px}table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700;color:var(--mut);font-size:13px;white-space:nowrap;background:#fafbfc}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{border:1px solid #cfe0f6;background:#f3f8fe;border-radius:8px;padding:14px 18px;margin:18px 0}.note.warn{border-color:#f0d9a8;background:#fffaf0}.note.bad{border-color:#f0c4c4;background:#fff6f6}.note b:first-child{display:block}.note p:last-child{margin:0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin:22px 0}.kpi div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--mut);line-height:1.5}.kpi b{display:block;font-size:28px;color:var(--ink);line-height:1.3}
+.tag{display:inline-block;font-size:12.5px;padding:1px 9px;border-radius:20px;background:#eef1f5;color:#3b4654;white-space:nowrap}.tag.hi{background:#fdeaea;color:#9c2222}.tag.md{background:#fff1d6;color:#7a5200}.tag.ok{background:#e3f6e6;color:#0b6119}
+.fig{border:1px solid var(--line);border-radius:10px;padding:20px;margin:18px 0 8px;overflow-x:auto}.mermaid{text-align:center;min-width:560px}.mermaid:not([data-processed]){visibility:hidden}.cap{font-size:13.5px;color:var(--mut);margin-bottom:22px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.ctl input,.ctl select{font:inherit;font-size:14px;padding:7px 11px;border:1px solid #c6ced9;border-radius:7px;background:#fff}.ctl input{flex:1 1 240px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(max-width:900px){.wrap{display:block}nav{position:static;height:auto;border:0;border-bottom:1px solid var(--line);padding:18px}main{padding:28px 18px 60px}h1{font-size:26px}}
+@media print{nav,.ctl{display:none}.wrap{display:block}main{padding:0}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body><div class="wrap"><nav aria-label="目錄"><b>目錄</b><a href="#s1">1. 摘要</a><a href="#s2">2. P1 專案檔引用不存在的檔案</a><a href="#s3">3. P2 多段路徑沒有串接</a><a href="#s4">4. P3 讓失敗立即顯現</a><a href="#s5">5. P4 列號使用 0</a><a href="#s6">6. P5 重複建立連線</a><a href="#s7">7. P6 拆分大型檔案</a><a href="#s8">8. P7 與 P8 專案結構與清理</a><a href="#s9">9. 實施階段</a><a href="#s10">10. 風險與待決事項</a><div class="sib"><b>同系列文件</b><a href="PP5AutoUITests_架構設計文件.html">架構設計文件</a><a href="PP5AutoUITests_測試案例總覽報告.html">測試案例總覽報告</a><a href="PP5AutoUITests_新人上手指南.html">新人上手指南</a></div></nav><main><h1>PP5AutoUITests 重構提案</h1><p class="lead">建議先修正會讓測試結果失真的缺陷，再拆分大型檔案。順序很重要：在結果可信之前，無法確認拆分有沒有改壞東西。</p><div class="meta"><span>作者 <b>Claude Code（依原始碼分析）</b></span><span>日期 <b>2026-12-23</b></span><span>文件版本 <b>1.0</b></span><span>對應程式 <b>Ver. 1.0.0.3（1cfcf9c）</b></span><span>狀態 <b>提案，待決議</b></span></div><section id="s1"><h2>1. 摘要</h2><div class="tw"><table><thead><tr><th>編號</th><th>問題</th><th>影響</th><th>優先度</th></tr></thead><tbody><tr><td>P1</td><td>csproj 引用 7 個不存在的檔案</td><td>乾淨 clone 後無法建置</td><td><span class="tag hi">高</span></td></tr><tr><td>P2</td><td>多段 elementPath 沒有串接</td><td>可能操作到錯誤的元素</td><td><span class="tag hi">高</span></td></tr><tr><td>P3</td><td>找不到元素或等待逾時不會報錯</td><td>測試可能誤判為通過</td><td><span class="tag hi">高</span></td></tr><tr><td>P4</td><td>10 個測試的列號用 0</td><td>執行到該行必定丟出例外</td><td><span class="tag hi">高</span></td></tr><tr><td>P5</td><td>附加視窗時建立兩次連線</td><td>每次切換都多花時間，並留下無人使用的連線</td><td><span class="tag md">中</span></td></tr><tr><td>P6</td><td><code>TestBase</code> 與 <code>TestCases_TIEditor</code> 過大</td><td>難以閱讀、合併容易衝突</td><td><span class="tag md">中</span></td></tr><tr><td>P7</td><td>純邏輯測試也會啟動 PP5</td><td>無法快速驗證，也無法在 CI 執行</td><td><span class="tag md">中</span></td></tr><tr><td>P8</td><td>註解掉的程式碼、未使用的介面、寫死的路徑</td><td>增加閱讀負擔，換電腦即失效</td><td><span class="tag">低</span></td></tr></tbody></table></div><div class="note warn"><b>驗證方式</b><p>以上由閱讀原始碼得出，沒有在實機上執行。P2 與 P3 修正後，部分原本通過的測試可能開始失敗；那是在揭露既有問題，請預留時間處理。</p></div></section><section id="s2"><h2>2. P1 專案檔引用不存在的檔案</h2><p>csproj 的 <code>Compile</code> 項目列了以下 7 個檔案，但儲存庫中沒有，git 歷史也查不到。C# 編譯器遇到缺檔會回報 CS2001 錯誤。</p><pre><code class="language-plaintext">Assertor.cs
+Converter/ElementTypeConvertor.cs
+Enum/SearchType.cs
+Extension/StringEqualityComparer.cs
+Interface/IFindsByName.cs
+Test/MISCTest.cs
+Utility/TextFileWrapper.cs</code></pre><p><b>建議：</b>先問原開發者電腦上是否還有這些檔案。若已不需要，直接移除這 7 行。程式仍在使用的 <code>Assertor</code> 與 <code>IFindsByName</code> 可分別在 <code>Chroma.UnitTest.Common.dll</code> 與 Selenium 套件中找到同名型別，所以移除後有機會直接通過編譯，但需要在 Windows 上實際建置確認。</p></section><section id="s3"><h2>3. P2 多段路徑沒有串接</h2><p>問題在 <code class="ref">PerformAction.cs:175</code>：</p><pre><code class="language-csharp">foreach (var elePath in elementPaths)
+    elementFound = AH.HandleAllCases(elementSrc, elePath);   // 每次都從 elementSrc 開始</code></pre><p>目前程式中約有 348 處使用多段路徑。平常不出錯，是因為目標名稱多半在視窗中唯一。風險最高的是以索引或通用名稱結尾的路徑，例如 <code>/ByCell@TestItem_DataGrid[3]/CheckBox[0]</code>，實際取得的是整個視窗的第一個 CheckBox。</p><h3>修正</h3><pre><code class="language-csharp">IElement current = elementSrc;
+foreach (var segment in elementPaths)
+{
+    current = AH.HandleAllCases(current, segment);           // 從上一段的結果繼續找
+    if (current == null)
+        return null;                                         // P3 完成後改為丟出例外
+}
+return current;</code></pre><p><code>PP5Driver</code> 版本有相同問題，另外還不支援 <code>/Window[...]</code> 這類控制項寫法，會直接略過該段。修正時讓第一段從 driver 搜尋，其餘交給上面的 element 版本，並為第一段補上控制項類型的支援。</p><p>同檔案的 <code>PerformGetElements</code> 已經是正確的串接寫法，可作為參考。</p></section><section id="s4"><h2>4. P3 讓失敗立即顯現</h2><p>有三處會把失敗吞掉：</p><ul><li>找不到元素時回傳 <code>null</code>，接著 <code>element?.LeftClick()</code> 直接略過。</li><li><code>WaitUntil</code> 逾時只回傳 <code>false</code>。目前有 54 處單獨呼叫它而沒有檢查結果，只有 5 處使用回傳值。</li><li><code>PP5LogIn</code>（<code class="ref">Base/TestBase.cs:716</code>）接住所有例外後只寫 log，登入失敗仍會繼續跑測試。</li></ul><p>這就像送出 SCPI 命令後，從不查詢 <code>SYST:ERR?</code>：儀器早就拒絕命令，程式卻以為設定完成。</p><h3>建議寫法</h3><pre><code class="language-csharp">public static void WaitUntilOrFail(Func&lt;bool&gt; condition, string what, int timeoutMs = 15000)
+{
+    if (!SpinWait.SpinUntil(condition, timeoutMs))
+        Assert.Fail($&quot;等待逾時（{timeoutMs} ms）：{what}&quot;);
+}
+
+public static IElement PerformClick(this IElement src, string path, params ClickType[] clicks)
+{
+    IElement target = src.PerformGetElement(path)
+        ?? throw new NoSuchElementException($&quot;找不到元素：{path}&quot;);
+    target.PerformClick(clicks);
+    return target;
+}</code></pre><p>有些呼叫本來就預期元素可能不存在，例如「如果出現存檔提示就按 No」。這些地方請改用明確的 <code>TryPerformClick</code>，讓意圖看得出來。另外，<code>ClickType.RightDoubleClick</code> 有定義卻沒有處理，呼叫時同樣不會有任何反應，建議在 <code>switch</code> 加上會丟出例外的 <code>default</code>。</p></section><section id="s5"><h2>5. P4 列號使用 0</h2><p><code>GetCellBy</code> 從 1 起算，傳 0 會讀取 <code>rows[-1]</code>。需修正的測試共 10 個，清單見<a href="PP5AutoUITests_測試案例總覽報告.html#s5">測試案例總覽報告第 5 節</a>。</p><p>修正時請逐一確認原意，不要全部機械式加 1。例如同一測試中的 <code>0</code> 代表第一列，<code>1</code> 代表第二列，兩者都要調整。同時建議在 <code>GetCellBy</code> 開頭檢查參數，讓錯誤訊息直接說明列號從 1 開始。</p></section><section id="s6"><h2>6. P5 重複建立連線</h2><p>在 <code class="ref">Base/DriverBase.cs:112</code>，<code>try</code> 已建立連線，<code>finally</code> 又建立一次。<code>finally</code> 不論成功或失敗都會執行，所以成功時也會多出一條沒有釋放的連線。作者的原意應是「失敗時重試一次」：</p><pre><code class="language-csharp">PP5Driver Connect() =&gt; new PP5Driver(
+    new Uri(PowerPro5Config.WindowsApplicationDriverUrl),
+    appCapabilities, TimeSpan.FromSeconds(180), sessionType);
+
+try
+{
+    currentDriver = Connect();
+}
+catch (WebDriverException)      // 只在失敗時重試一次
+{
+    currentDriver = Connect();
+}</code></pre></section><section id="s7"><h2>7. P6 拆分大型檔案</h2><div class="tw"><table><thead><tr><th>檔案</th><th class=n>總行數</th><th class=n>非空白行中屬註解的比例</th></tr></thead><tbody><tr><td><code>TestCases_TIEditor.cs</code></td><td class=n>31,641</td><td class=n>67%</td></tr><tr><td><code>TestBase.cs</code></td><td class=n>5,758</td><td class=n>38%</td></tr><tr><td><code>ElementFinder.cs</code></td><td class=n>3,502</td><td class=n>28%</td></tr><tr><td><code>PP5Element.cs</code></td><td class=n>1,124</td><td class=n>67%</td></tr></tbody></table></div><p>第一步是刪除註解掉的舊程式碼，git 會保留歷史。光這一步，<code>TestCases_TIEditor.cs</code> 的非空白行就會從約 26,800 行降到約 8,900 行。</p><p>第二步是依功能區把測試類別拆開，例如 <code>TIEditor_B08_VariableTests.cs</code>。</p><p>第三步是把 <code>TestBase</code> 的畫面操作移到 <b>Page Object</b>。這個模式的做法是「一個畫面對應一個類別」，如同你會為每台儀器寫一個 driver 類別，而不是把所有 SCPI 命令塞進同一個檔案。</p><div class="fig"><div class="mermaid">flowchart LR
+  subgraph 目標
+    C[&quot;TestCases_*&quot;] --&gt;|繼承| D[&quot;TestBase&lt;br/&gt;只管生命週期&quot;]
+    C --&gt;|使用| E[&quot;TIEditorPage&quot;]
+    C --&gt;|使用| F[&quot;TPEditorPage&quot;]
+    C --&gt;|使用| G[&quot;ManagementPage&quot;]
+    E --&gt; H[&quot;VariableGrid&quot;]
+  end
+  subgraph 現在
+    A[&quot;TestCases_*&quot;] --&gt;|繼承| B[&quot;TestBase&lt;br/&gt;生命週期、視窗、TI、變數、&lt;br/&gt;命令、表格、顏色……&quot;]
+  end</div></div><p class="cap">由「繼承一個什麼都有的基底」改為「使用需要的畫面物件」。</p><pre><code class="language-csharp">// 測試只描述意圖，畫面細節留在 TIEditorPage
+[TestMethod(&quot;B1-3&quot;)]
+public void SaveTI_KeepsVariable()
+{
+    var editor = new TIEditorPage(CurrentDriver);
+    editor.SaveAs(&quot;B1-3&quot;);
+    editor.Variables(VariableTabType.Temp).Add(callName: &quot;a&quot;, VariableDataType.Float);
+    editor.Save();
+
+    editor.Reopen(&quot;B1-3&quot;);
+
+    &quot;a&quot;.ShouldEqualTo(editor.Variables(VariableTabType.Temp).CallNameAt(row: 1));
+}</code></pre><p>搬移時先讓 <code>TestBase</code> 的舊方法轉呼叫 Page Object，測試就不必一次全改。</p></section><section id="s8"><h2>8. P7 與 P8 專案結構與清理</h2><ul><li><b>獨立的單元測試專案：</b>把 <code>PowerPro5ConfigTests</code>、JSON 與字串處理等測試移到新專案，不引用 <code>TestBase</code>。這樣不需要 PP5 也能快速執行。操作滑鼠或 KeyPro 裝置的測試不屬於純邏輯測試，應留在原處。</li><li><b>樣板測試：</b><code>ElementFinderTests</code> 與 <code>TestBaseTests</code> 有 152 個方法以 <code>Assert.Fail()</code> 結尾且未編譯，建議刪除，需要時再寫。</li><li><b>未使用的程式：</b><code>IModules</code>、<code>ITestCommand</code>、<code>ITestItem</code> 沒有實作。<code>Executor</code> 的 <code>StartIDESession</code>、<code>StartPP5MainPanelSession</code>、<code>CleanUpDrivers</code> 使用從未初始化的 <code>UsedDrivers</code>；<code>SwitchToDesktop</code> 會查詢未註冊的類型。它們沒有被呼叫，但一呼叫就會失敗。</li><li><b>寫死的值：</b>WinAppDriver 路徑、登入帳號、<code>C:/Temp</code> 以及某位使用者的圖片資料夾，應移到 <code>app.config</code> 或測試資料夾。</li><li><b>重複監看：</b>兩個檔案監看共用同一個 <code>FileChanged</code> 事件，任一檔案改變時，兩組處理程式都會執行，應依檔名區分。</li><li><b>文件與套件：</b>根目錄 <code>README.md</code> 是 Big5 編碼，在 GitHub 上會顯示亂碼，應轉為 UTF-8。<code>packages/</code> 已提交進儲存庫，可改用 NuGet 還原。</li></ul></section><section id="s9"><h2>9. 實施階段</h2><div class="fig"><div class="mermaid">flowchart LR
+  A[&quot;階段一&lt;br/&gt;能建置&lt;br/&gt;P1&quot;] --&gt; B[&quot;階段二&lt;br/&gt;建立基準&lt;br/&gt;完整執行並保存 .trx&quot;] --&gt; C[&quot;階段三&lt;br/&gt;結果可信&lt;br/&gt;P2 P3 P4 P5&quot;] --&gt; D[&quot;階段四&lt;br/&gt;清理與拆分&lt;br/&gt;P6 P7 P8&quot;]</div></div><p class="cap">每個階段完成後再進入下一階段。</p><div class="tw"><table><thead><tr><th>階段</th><th>完成條件</th></tr></thead><tbody><tr><td>一、能建置</td><td>在一台乾淨的 Windows 電腦 clone 後可直接建置成功</td></tr><tr><td>二、建立基準</td><td>完整跑一次功能測試（不含 J1、J2），保存結果作為比較依據</td></tr><tr><td>三、結果可信</td><td>P2 至 P5 各自一個 commit；每次與基準比較，新增的失敗都已分類為「測試問題」或「PP5 問題」</td></tr><tr><td>四、清理與拆分</td><td>先刪註解，再搬檔案，最後抽出 Page Object；每一步的測試數量與結果都與前一步相同</td></tr></tbody></table></div></section><section id="s10"><h2>10. 風險與待決事項</h2><div class="tw"><table><thead><tr><th>風險</th><th>因應方式</th></tr></thead><tbody><tr><td>P2 修正後，部分路徑因中間段寫錯而找不到元素</td><td>先記錄「新舊寫法結果不同」的路徑，逐一修正後再切換</td></tr><tr><td>P3 使大量測試同時失敗</td><td>先讓新方法只寫警告，統計後再改為丟出例外</td></tr><tr><td>大型檔案搬移造成合併衝突</td><td>搬移期間暫停其他人修改該檔案，並快速合併</td></tr></tbody></table></div><h3>需要你決定</h3><ol><li>7 個缺少的檔案是遺漏提交，還是已經廢棄？</li><li>GUI Editor 測試是否要加回專案？</li><li>是否同意階段三可能讓通過率暫時下降？</li></ol></section></main></div><script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/highlight.min.js"></script><script>hljs.highlightAll()</script><script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:false,theme:'base',themeVariables:{fontFamily:'"Noto Sans TC",sans-serif',fontSize:'15px',primaryColor:'#eaf2fd',primaryBorderColor:'#519ced',primaryTextColor:'#1c2430',lineColor:'#5b6675',edgeLabelBackground:'#ffffff',noteBkgColor:'#fffaf0',noteBorderColor:'#e3c47f',clusterBkg:'#fafbfc',clusterBorder:'#d5dce5'}});document.fonts.ready.then(()=>mermaid.run());</script><script>(()=>{const a=[...document.querySelectorAll('nav a[href^="#"]')],s=a.map(x=>document.querySelector(x.hash));const f=()=>{let k=0;s.forEach((e,i)=>{if(e.getBoundingClientRect().top<140)k=i});a.forEach((x,i)=>x.classList.toggle('on',i===k))};addEventListener('scroll',f,{passive:true});f()})()</script></body></html>

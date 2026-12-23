@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PP5AutoUITests 架構設計文件</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Noto+Sans+TC:wght@400;500;700&display=swap"><style>
+:root{--ink:#1c2430;--mut:#5b6675;--line:#e2e7ee;--bg:#f6f8fa;--card:#fff;--ac:#1b64be;--acs:#eaf2fd}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;font:16px/1.8 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:32px 18px;border-right:1px solid var(--line);font-size:14px}
+nav b{display:block;color:var(--mut);font-size:12px;margin:0 10px 6px}nav a{display:block;padding:5px 10px;border-radius:6px;color:var(--mut);text-decoration:none;line-height:1.5}
+nav a:hover{background:#fff}nav a.on{background:var(--acs);color:var(--ac);font-weight:500}nav .sib{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+main{background:var(--card);padding:48px 56px 80px;min-width:0}
+h1{font-size:32px;line-height:1.35;margin:0 0 10px}h2{font-size:23px;margin:52px 0 14px;padding-top:22px;border-top:1px solid var(--line);line-height:1.4}h3{font-size:18px;margin:30px 0 8px}
+p,ul,ol{margin:0 0 14px}main p,main li{max-width:52em}li{margin:4px 0}a{color:var(--ac)}
+section:first-of-type h2{border:0;padding-top:0;margin-top:28px}.lead{font-size:18px;color:#3b4654}.meta{display:flex;flex-wrap:wrap;gap:6px 28px;margin:20px 0 28px;padding:14px 0;border-block:1px solid var(--line);font-size:14px;color:var(--mut)}.meta b{color:var(--ink);font-weight:500}
+code{font:.88em/1.6 "JetBrains Mono",Consolas,"Noto Sans TC",monospace;background:#eff2f6;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{margin:14px 0 20px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fafbfc}pre code,pre code.hljs{display:block;background:none;padding:16px 18px;font-size:13.5px;line-height:1.7;overflow-wrap:normal}
+.tw{overflow-x:auto;margin:14px 0 22px}table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700;color:var(--mut);font-size:13px;white-space:nowrap;background:#fafbfc}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{border:1px solid #cfe0f6;background:#f3f8fe;border-radius:8px;padding:14px 18px;margin:18px 0}.note.warn{border-color:#f0d9a8;background:#fffaf0}.note.bad{border-color:#f0c4c4;background:#fff6f6}.note b:first-child{display:block}.note p:last-child{margin:0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin:22px 0}.kpi div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13.5px;color:var(--mut);line-height:1.5}.kpi b{display:block;font-size:28px;color:var(--ink);line-height:1.3}
+.tag{display:inline-block;font-size:12.5px;padding:1px 9px;border-radius:20px;background:#eef1f5;color:#3b4654;white-space:nowrap}.tag.hi{background:#fdeaea;color:#9c2222}.tag.md{background:#fff1d6;color:#7a5200}.tag.ok{background:#e3f6e6;color:#0b6119}
+.fig{border:1px solid var(--line);border-radius:10px;padding:20px;margin:18px 0 8px;overflow-x:auto}.mermaid{text-align:center;min-width:560px}.mermaid:not([data-processed]){visibility:hidden}.cap{font-size:13.5px;color:var(--mut);margin-bottom:22px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.ctl input,.ctl select{font:inherit;font-size:14px;padding:7px 11px;border:1px solid #c6ced9;border-radius:7px;background:#fff}.ctl input{flex:1 1 240px}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(max-width:900px){.wrap{display:block}nav{position:static;height:auto;border:0;border-bottom:1px solid var(--line);padding:18px}main{padding:28px 18px 60px}h1{font-size:26px}}
+@media print{nav,.ctl{display:none}.wrap{display:block}main{padding:0}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body><div class="wrap"><nav aria-label="目錄"><b>目錄</b><a href="#s1">1. 系統全貌</a><a href="#s2">2. 分層與職責</a><a href="#s3">3. 核心類別關係</a><a href="#s4">4. 啟動流程</a><a href="#s5">5. 連線切換</a><a href="#s6">6. elementPath 的解析</a><a href="#s7">7. 用到的設計模式</a><a href="#s8">8. 等待與錯誤處理</a><a href="#s9">9. 重要約束</a><div class="sib"><b>同系列文件</b><a href="PP5AutoUITests_測試案例總覽報告.html">測試案例總覽報告</a><a href="PP5AutoUITests_重構提案.html">重構提案</a><a href="PP5AutoUITests_新人上手指南.html">新人上手指南</a></div></nav><main><h1>PP5AutoUITests 架構設計文件</h1><p class="lead">這份文件說明測試程式如何從一行 <code>PerformClick(...)</code> 走到 PowerPro5 畫面上的一次滑鼠點擊，以及每個類別負責哪一段。</p><div class="meta"><span>作者 <b>Claude Code（依原始碼分析）</b></span><span>日期 <b>2026-12-23</b></span><span>文件版本 <b>1.0</b></span><span>對應程式 <b>Ver. 1.0.0.3（1cfcf9c）</b></span><span>狀態 <b>初版，待審閱</b></span></div><section id="s1"><h2>1. 系統全貌</h2><p>本專案是 .NET Framework 4.8 的 MSTest 測試專案，透過 WinAppDriver 操作 PowerPro5（以下稱 PP5）的視窗。測試碼不直接碰 PP5，中間一律經過 HTTP。</p><div class="fig"><div class="mermaid">flowchart LR
+  T[&quot;測試案例&lt;br/&gt;TestCases_*&quot;] --&gt; B[&quot;TestBase&lt;br/&gt;共用操作&quot;]
+  B --&gt; P[&quot;PerformAction /&lt;br/&gt;ElementFinder&quot;]
+  P --&gt; D[&quot;PP5Driver /&lt;br/&gt;PP5Element&quot;]
+  D --&gt;|&quot;HTTP 127.0.0.1:4723&quot;| W[&quot;WinAppDriver.exe&quot;]
+  W --&gt;|&quot;UI Automation&quot;| A[&quot;Chroma.MainPanel&lt;br/&gt;Chroma.PP5IDE&quot;]</div></div><p class="cap">呼叫由左往右；查詢結果與例外沿原路返回。</p><p>如果用儀器通訊來對照，這個結構跟你熟悉的 VISA 控制幾乎一樣：</p><div class="tw"><table><thead><tr><th>儀器控制</th><th>本專案</th><th>共同點</th></tr></thead><tbody><tr><td>VISA Resource Manager</td><td><code>DriverFactory</code></td><td>依名稱給你一條可用的連線</td></tr><tr><td>VISA Session</td><td><code>PP5Driver</code></td><td>代表一條已開啟的連線，持有逾時設定</td></tr><tr><td>儀器（含其韌體）</td><td>WinAppDriver 加上 PP5</td><td>收命令、執行、回應</td></tr><tr><td>SCPI 命令字串</td><td>elementPath，例如 <code>/ByName[Error]/ByName[Yes]</code></td><td>用字串描述「要對誰做事」</td></tr><tr><td><code>*OPC?</code> 或輪詢狀態位元</td><td><code>WaitUntil(...)</code></td><td>等對方完成，再送下一步</td></tr><tr><td>Query timeout</td><td><code>SharedSetting.NORMAL_TIMEOUT</code>（10 秒）</td><td>等不到回應就放棄</td></tr></tbody></table></div></section><section id="s2"><h2>2. 分層與職責</h2><div class="tw"><table><thead><tr><th>層</th><th>主要檔案</th><th>職責</th></tr></thead><tbody><tr><td>測試案例</td><td><code>Module_TestCases/</code>、<code>Test/</code></td><td>描述步驟與預期結果</td></tr><tr><td>共用操作</td><td><code>Base/TestBase.cs</code></td><td>開啟模組視窗、存讀 TI、新增命令與變數、測試生命週期</td></tr><tr><td>動作</td><td><code>PerformAction.cs</code>、<code>Extension/</code>、<code>Helper/AutoUIActionHelper.cs</code></td><td>解析 elementPath，執行點擊、輸入、選單操作</td></tr><tr><td>元素搜尋</td><td><code>ElementFinder.cs</code>、<code>Helper/PP5By.cs</code>、<code>Helper/PP5DefaultWait.cs</code></td><td>找元素、逾時與重試</td></tr><tr><td>連線與包裝</td><td><code>PP5Driver.cs</code>、<code>PP5Element.cs</code>、<code>PP5DataGrid.cs</code></td><td>包裝 Appium 的 driver 與 element，補上 PP5 需要的屬性</td></tr><tr><td>連線建立</td><td><code>Executor.cs</code>、<code>Factory/</code>、<code>Session/</code>、<code>Base/DriverBase.cs</code></td><td>啟動程式、建立或附加連線、切換目前連線</td></tr><tr><td>設定</td><td><code>PowerPro5Config.cs</code>、<code>SharedSetting.cs</code></td><td>路徑、視窗名稱、逾時常數</td></tr></tbody></table></div><p>斷言方法（如 <code>ShouldEqualTo</code>）與 <code>TaskManager</code> 等工具來自外部的 <code>Dll/Chroma.UnitTest.Common.dll</code>，原始碼不在此儲存庫。</p></section><section id="s3"><h2>3. 核心類別關係</h2><div class="fig"><div class="mermaid">classDiagram
+  direction LR
+  class DriverBase{&lt;&lt;abstract&gt;&gt;
+    +AttachExistingDriver() PP5Driver
+    +CreateDriver()* PP5Driver}
+  class ISessionDriver{&lt;&lt;interface&gt;&gt;
+    +CreateDriver()
+    +AttachExistingDriver()
+    +CreateNewDriver()}
+  class DriverFactory{
+    +GetInstance()$
+    +Attach(SessionType) PP5Driver}
+  class Executor{
+    +GetInstance()$
+    +SwitchTo(SessionType) PP5Driver}
+  DriverBase &lt;|-- MainPanelDriver
+  DriverBase &lt;|-- PP5IDEDriver
+  ISessionDriver &lt;|.. MainPanelDriver
+  ISessionDriver &lt;|.. PP5IDEDriver
+  DriverFactory o-- ISessionDriver
+  Executor ..&gt; DriverFactory</div></div><p class="cap">連線側：Executor 決定用哪條連線，DriverFactory 負責拿到它。</p><div class="fig"><div class="mermaid">classDiagram
+  direction LR
+  class IElement{&lt;&lt;interface&gt;&gt;}
+  class PP5DataGrid{
+    +SelectedCellInfo
+    +LastRowNo}
+  WindowsDriver &lt;|-- PP5Driver
+  WindowsElement &lt;|-- PP5Element
+  IElement &lt;|.. PP5Element
+  PP5Element &lt;|-- PP5DataGrid
+  PP5Driver ..&gt; IElement : FindElement
+  TestBase &lt;|-- TestCases_TIEditor
+  TestBase &lt;|-- TestCases_TPEditor
+  TestBase &lt;|-- TestCases_Management
+  TestBase ..&gt; PP5Driver : CurrentDriver
+  PP5DataGrid ..&gt; PP5Element : 訂閱屬性變更</div></div><p class="cap">元素與測試側：WindowsDriver、WindowsElement 來自 Appium 套件。</p></section><section id="s4"><h2>4. 啟動流程</h2><p>整個測試組件只會執行一次 <code>[AssemblyInitialize]</code>（<code class="ref">Base/TestBase.cs:189</code>）。</p><div class="fig"><div class="mermaid">sequenceDiagram
+  participant M as MSTest
+  participant T as TestBase
+  participant E as Executor
+  participant W as WinAppDriver
+  participant P as PP5
+  M-&gt;&gt;T: BeforeClass()
+  T-&gt;&gt;T: TestEnvSetup()：讀登錄檔路徑、關閉自動存檔、監看檔案
+  T-&gt;&gt;E: GetInstance()
+  E-&gt;&gt;W: 啟動（已在執行則沿用）
+  E-&gt;&gt;P: 啟動 Chroma.MainPanel，固定等待 25 秒
+  E-&gt;&gt;W: SwitchTo(MainPanel) 附加視窗
+  T-&gt;&gt;P: PP5LogIn()
+  loop 每個測試方法
+    M-&gt;&gt;T: TestMethodSetup()：重建快取
+    M-&gt;&gt;T: 衍生類別的 TestInitialize：開啟模組視窗
+    M-&gt;&gt;T: 執行測試方法
+    M-&gt;&gt;T: TestCleanup
+  end
+  M-&gt;&gt;T: AfterClass()：停止監看、結束 WinAppDriver</div></div><p class="cap">若程式已在執行，StartProcess 會直接回傳既有程序，不會再等待。</p><div class="note "><b>所有測試都會啟動 PP5</b><p><code>AssemblyInitialize</code> 的範圍是整個組件。即使你只執行一個純字串處理的測試，也會先啟動 WinAppDriver 與 PP5。</p></div></section><section id="s5"><h2>5. 連線切換</h2><p>PP5 由兩個程序組成，再加上桌面，所以有三種連線。<code>Executor.SwitchTo()</code>（<code class="ref">Executor.cs:201</code>）負責切換：</p><div class="tw"><table><thead><tr><th>SessionType</th><th>對應視窗</th><th>取得方式</th><th>使用時機</th></tr></thead><tbody><tr><td><code>MainPanel</code></td><td>Chroma ATE - MainPanel</td><td>附加既有視窗</td><td>登入、進入各模組</td></tr><tr><td><code>PP5IDE</code></td><td>Chroma ATS IDE - [模組名]</td><td>附加既有視窗</td><td>大部分測試操作</td></tr><tr><td><code>Desktop</code></td><td>整個桌面（Root）</td><td>每次建立新連線</td><td>對話框不屬於 IDE 視窗時</td></tr></tbody></table></div><p>「附加」的做法是用程序名稱找到視窗 handle，再以 <code>appTopLevelWindow</code> 參數建立連線。目前的連線類型相同時會直接沿用。</p></section><section id="s6"><h2>6. elementPath 的解析</h2><p>這是專案中最常用的介面，格式是「類型[定位值]」：</p><div class="tw"><table><thead><tr><th>寫法</th><th>意義</th><th>起點為 Driver</th><th>起點為 Element</th></tr></thead><tbody><tr><td><code>/ByName[Ok]</code></td><td>依 Name</td><td>可用</td><td>可用</td></tr><tr><td><code>/ById[TINameTxtBox]</code></td><td>依 AutomationId</td><td>可用</td><td>可用</td></tr><tr><td><code>/ByIdOrName[X]</code></td><td>依 AutomationId 或 Name</td><td>可用</td><td>可用</td></tr><tr><td><code>/ByClass[Popup]</code></td><td>依 ClassName</td><td>可用</td><td>可用</td></tr><tr><td><code>/ByName[視窗,Ok]</code></td><td>逗號：先找「視窗」，再從其中找「Ok」</td><td>可用</td><td>可用</td></tr><tr><td><code>/ByName#Retry[X]</code></td><td>找不到時重試</td><td>可用</td><td>可用</td></tr><tr><td><code>/ByCell@PGGrid[1,@Label]</code></td><td>PGGrid 第 1 列的 Label 欄（從 1 起算）</td><td>可用</td><td>可用</td></tr><tr><td><code>/Button[Ok]</code>、<code>/Edit[0]</code></td><td>依控制項類型加名稱或索引（索引從 0 起算）</td><td><b>不支援</b></td><td>可用</td></tr><tr><td><code>/ByCondition#ToolBar[Visible]</code></td><td>依條件，目前只有 Visible</td><td><b>不支援</b></td><td>可用</td></tr></tbody></table></div><div class="note bad"><b>已知缺陷：斜線的多段路徑沒有真的串接</b><p><code>PerformGetElement</code> 的迴圈每一段都從原始起點搜尋（<code class="ref">PerformAction.cs:175</code>），只有最後一段的結果會被回傳。所以 <code>/Window[A]/Button[Ok]</code> 的實際行為是「在起點底下找 Ok 按鈕」，與是否位於 A 視窗無關。逗號寫法則會正確串接。修正方式見重構提案。</p></div></section><section id="s7"><h2>7. 用到的設計模式</h2><div class="tw"><table><thead><tr><th>模式</th><th>在哪裡</th><th>解決什麼問題</th></tr></thead><tbody><tr><td>Singleton（單例）</td><td><code>Executor</code>、<code>DriverFactory</code></td><td>全程只保留一份連線管理者。類似整個程式共用同一個 Resource Manager。建構子設為 private，外部只能呼叫 <code>GetInstance()</code>。</td></tr><tr><td>Factory（工廠）</td><td><code>DriverFactory</code></td><td>呼叫端只說「我要 PP5IDE 的連線」，不必知道程序名稱或參數。</td></tr><tr><td>抽象類別與覆寫</td><td><code>DriverBase</code></td><td>附加視窗的共同邏輯寫一次，<code>CreateDriver()</code> 由各連線自行實作。</td></tr><tr><td>Wrapper（包裝）</td><td><code>PP5Driver</code>、<code>PP5Element</code></td><td>在 Appium 類別上加入 PP5 專用屬性，如 <code>IsWithinScreen</code>、<code>CanToggle</code>。</td></tr><tr><td>Extension Method（擴充方法）</td><td><code>ElementFinder</code>、<code>PerformAction</code></td><td>不修改原類別就能寫 <code>element.PerformClick(...)</code>。參數前的 <code>this</code> 是關鍵。</td></tr><tr><td>Observer（觀察者）</td><td><code>PP5DataGrid</code> 訂閱 <code>PropertyChanged</code></td><td>表格尺寸或捲軸改變時，自動重算可見列數。概念類似 SRQ：由對方通知，不必一直詢問。</td></tr></tbody></table></div></section><section id="s8"><h2>8. 等待與錯誤處理</h2><div class="tw"><table><thead><tr><th>機制</th><th>行為</th><th>找不到或逾時時</th></tr></thead><tbody><tr><td><code>PP5DefaultWait</code></td><td>預設每 500 ms 查詢一次</td><td>丟出逾時例外，由 <code>ElementFinder</code> 接住、寫 log，並回傳 <code>null</code></td></tr><tr><td><code>WaitUntil</code></td><td>預設 3 秒一輪，最多 5 輪，共約 15 秒（<code class="ref">Helper/ThreadHelper.cs:14</code>）</td><td>回傳 <code>false</code>，不丟例外</td></tr><tr><td><code>PerformClick</code> / <code>PerformInput</code></td><td>以 <code>element?.</code> 呼叫</td><td>元素是 <code>null</code> 時<b>什麼都不做</b>，測試繼續往下</td></tr></tbody></table></div><div class="note warn"><b>這個設計的後果</b><p>步驟失敗時不會立刻停下，而是在後面某個斷言才顯現，或完全不顯現。除錯時請先看 log 中最早出現的 <code>Timed out after</code>。</p></div></section><section id="s9"><h2>9. 重要約束</h2><ul><li>測試必須在有桌面畫面的 Windows 上依序執行，因為它們共用滑鼠、鍵盤、剪貼簿與同一個 PP5。</li><li>啟動程序時會要求系統管理員權限（<code>runas</code>）。</li><li>視窗名稱多以英文比對，執行前 PP5 介面應設為英文。</li><li><code>TestBase</code> 的狀態多為 <code>static</code>，測試之間並未完全隔離。</li></ul></section></main></div><script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script><script>mermaid.initialize({startOnLoad:false,theme:'base',themeVariables:{fontFamily:'"Noto Sans TC",sans-serif',fontSize:'15px',primaryColor:'#eaf2fd',primaryBorderColor:'#519ced',primaryTextColor:'#1c2430',lineColor:'#5b6675',edgeLabelBackground:'#ffffff',noteBkgColor:'#fffaf0',noteBorderColor:'#e3c47f',clusterBkg:'#fafbfc',clusterBorder:'#d5dce5'}});document.fonts.ready.then(()=>mermaid.run());</script><script>(()=>{const a=[...document.querySelectorAll('nav a[href^="#"]')],s=a.map(x=>document.querySelector(x.hash));const f=()=>{let k=0;s.forEach((e,i)=>{if(e.getBoundingClientRect().top<140)k=i});a.forEach((x,i)=>x.classList.toggle('on',i===k))};addEventListener('scroll',f,{passive:true});f()})()</script></body></html>
