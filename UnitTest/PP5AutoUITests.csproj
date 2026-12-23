@@ -114,9 +114,7 @@
     <Otherwise />
   </Choose> -->
   <ItemGroup>
-    <Compile Include="Assertor.cs" />
     <Compile Include="Base\TestBase.cs" />
-    <Compile Include="Converter\ElementTypeConvertor.cs" />
     <Compile Include="Enum\DataTableAutoIDType.cs" />
     <Compile Include="Enum\WindowInteractionState.cs" />
     <Compile Include="Enum\TestCmdGroupType.cs" />
@@ -133,7 +131,6 @@
     <Compile Include="Event\PropertyChangedExtendedEventArgs.cs" />
     <Compile Include="Helper\FileSystemWatcher.cs" />
     <Compile Include="Helper\WindowsAPI.cs" />
-    <Compile Include="Interface\IFindsByName.cs" />
     <Compile Include="Module_TestCases\TestCases_TIEditor.cs" />
     <Compile Include="Module_TestCases\TestCases_TPEditor.cs" />
     <Compile Include="PerformAction.cs" />
@@ -164,7 +161,6 @@
     <Compile Include="Enum\ActionTypes.cs" />
     <Compile Include="Enum\ElementControlType.cs" />
     <Compile Include="Enum\ExpandCollapseState.cs" />
-    <Compile Include="Enum\SearchType.cs" />
     <Compile Include="Enum\SessionType.cs" />
     <Compile Include="Enum\TestItemType.cs" />
     <Compile Include="Enum\TIEditorTabType.cs" />
@@ -181,7 +177,6 @@
     <Compile Include="Extension\ControlElementExtension.cs" />
     <Compile Include="Extension\FileProcessingExtension.cs" />
     <Compile Include="Extension\MemoryCache.cs" />
-    <Compile Include="Extension\StringEqualityComparer.cs" />
     <Compile Include="Helper\CaptureAppScreenshotTimer.cs" />
     <Compile Include="Helper\DeviceHelper.cs" />
     <Compile Include="Helper\ThreadHelper.cs" />
@@ -201,13 +196,11 @@
     <Compile Include="Test\HelperFunctionalityTest.cs" />
     <Compile Include="Test\ReportModuleTest.cs" />
     <Compile Include="Test\DataSourceTest.cs" />
-    <Compile Include="Test\MISCTest.cs" />
     <Compile Include="Test\TIEditorModuleTest.cs" />
     <Compile Include="Test\TI_VariableNavigationTests.cs" />
     <Compile Include="Using.cs" />
     <Compile Include="Utility\DriverLogger.cs" />
     <Compile Include="Utility\OrderedDictionary.cs" />
-    <Compile Include="Utility\TextFileWrapper.cs" />
     <Compile Include="Utility\Timer.cs" />
   </ItemGroup>
   <ItemGroup>
